@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs es-iva-trimestre
 ## 已知限制與下一步
 - 不含特定區域例外或複雜資產折舊／比例分攤（*prorrata de IVA*）細項，僅涵蓋自由工作者標準日常試算情境。
 - 下一步：由 GH 發布員排隊建倉與推送；未來轉正（移除 `Beta`）前須補齊 18 語系 UI 翻譯與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:11:43.640Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/es-iva-trimestre（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/es-iva-trimestre/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs es-iva-trimestre --sync --queue` 投遞至 `webApps` 待合批收錄。
