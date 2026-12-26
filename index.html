@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ES Quarterly IVA & M130 — offline Spanish freelancer (autónomo) Modelo 303 (21%/10%/4% IVA) and Modelo 130 (20% IRPF) quarterly tax reserve calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ES Quarterly IVA & M130">
+  <meta property="og:description" content="Calculate quarterly Modelo 303 (IVA) and Modelo 130 (20% IRPF) reserves for Spanish autónomos offline.">
+  <title>ES Quarterly IVA & M130</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ES Quarterly IVA &amp; M130</strong>
+          <span class="region-badge" data-text="regionBadge">ES Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Quarterly Hacienda reserve (M303 + M130)</span>
+        <span id="statusPill" class="status-pill" data-status="pay">Reserve due</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalReserve" dir="ltr">€0.00</output>
+        <span id="reserveBreakdown" class="sub-metric num" dir="ltr"></span>
+      </div>
+      <div class="quarter-bar" role="group" aria-label="Quarter">
+        <div class="quarter-meta">
+          <span class="muted" data-text="quarterLabel">Quarter</span>
+          <small id="deadlineNote" class="muted"></small>
+        </div>
+        <div class="pill-row">
+          <button type="button" class="pill-sm" data-quarter="1T">1T</button>
+          <button type="button" class="pill-sm" data-quarter="2T">2T</button>
+          <button type="button" class="pill-sm" data-quarter="3T">3T</button>
+          <button type="button" class="pill-sm" data-quarter="4T">4T</button>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="netAfterLabel">Est. net cash left (after taxes &amp; RETA)</span>
+        <strong id="netAfterTax" class="num accent-text" dir="ltr">€0.00</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="section-head">
+          <span class="label" data-text="salesHeading">Quarterly sales (base ex-IVA)</span>
+          <small id="salesTotalNote" class="muted num" dir="ltr"></small>
+        </div>
+        <label for="sales21" class="sub-label" data-text="sales21Label">21% General (EUR)</label>
+        <div class="stepper">
+          <button id="sales21Down" type="button" aria-label="-500">−500</button>
+          <input id="sales21" type="number" inputmode="decimal" min="0" max="10000000" step="100" value="9000">
+          <button id="sales21Up" type="button" aria-label="+500">+500</button>
+        </div>
+        <div class="vat-subgrid">
+          <div class="mini-field">
+            <label for="sales10" data-text="sales10Label">10% Reduced</label>
+            <input id="sales10" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+          </div>
+          <div class="mini-field">
+            <label for="sales4" data-text="sales4Label">4% Super-red.</label>
+            <input id="sales4" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+          </div>
+          <div class="mini-field">
+            <label for="sales0" data-text="sales0Label">0% Exempt / EU B2B</label>
+            <input id="sales0" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="expensesHeading">Deductible expenses &amp; Input IVA</span>
+        <div class="num-grid">
+          <div class="sub-field">
+            <label for="expenseBase" class="sub-label" data-text="expenseBaseLabel">Deductible expenses (base ex-IVA)</label>
+            <div class="stepper">
+              <button id="expenseDown" type="button" aria-label="-100">−100</button>
+              <input id="expenseBase" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="1200">
+              <button id="expenseUp" type="button" aria-label="+100">+100</button>
+            </div>
+          </div>
+          <div class="sub-field">
+            <label for="soportadoInput" class="sub-label" data-text="soportadoLabel">IVA soportado (EUR)</label>
+            <input id="soportadoInput" class="box-input" type="number" inputmode="decimal" min="0" max="2500000" step="10" value="252">
+            <div class="vat-pills" role="group" aria-label="Input IVA rate">
+              <button type="button" class="pill-xs" data-vat-mode="21">21%</button>
+              <button type="button" class="pill-xs" data-vat-mode="10">10%</button>
+              <button type="button" class="pill-xs" data-vat-mode="4">4%</button>
+              <button type="button" class="pill-xs" data-vat-mode="manual" data-text="vatManual">Manual €</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="irpfHeading">Social Security (RETA) &amp; IRPF</span>
+        <div class="num-grid">
+          <div class="sub-field">
+            <label for="retaCuota" class="sub-label" data-text="retaLabel">Autónomo quota RETA (quarter, 0% IVA)</label>
+            <div class="stepper">
+              <button id="retaDown" type="button" aria-label="-50">−50</button>
+              <input id="retaCuota" type="number" inputmode="decimal" min="0" max="50000" step="10" value="900">
+              <button id="retaUp" type="button" aria-label="+50">+50</button>
+            </div>
+          </div>
+          <div class="sub-field">
+            <span class="sub-label" data-text="irpfRateLabel">IRPF withheld on your invoices</span>
+            <div class="mode-row" role="group">
+              <button type="button" class="mode-btn" data-irpf="0" data-text="irpf0">0% (B2C / EU)</button>
+              <button type="button" class="mode-btn" data-irpf="7" data-text="irpf7">7% (New)</button>
+              <button type="button" class="mode-btn" data-irpf="15" data-text="irpf15">15% (B2B ES)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card">
+      <div class="models-grid">
+        <article class="model-box">
+          <div class="model-head">
+            <strong data-text="m303Title">Modelo 303 (IVA)</strong>
+            <span id="m303Status" class="mini-pill" data-tone="warn">Payable</span>
+          </div>
+          <output id="m303Total" class="model-val num" dir="ltr">€0.00</output>
+          <dl class="model-dl">
+            <div><dt data-text="m303RepLabel">IVA repercutido</dt><dd id="m303Rep" class="num" dir="ltr">€0.00</dd></div>
+            <div><dt data-text="m303SopLabel">IVA soportado</dt><dd id="m303Sop" class="num" dir="ltr">€0.00</dd></div>
+            <div id="m303PriorRow" hidden><dt data-text="m303PriorLabel">Prior credit</dt><dd id="m303PriorVal" class="num" dir="ltr">€0.00</dd></div>
+          </dl>
+          <small id="m303CarryNote" class="carry-note" hidden></small>
+        </article>
+
+        <article class="model-box">
+          <div class="model-head">
+            <strong data-text="m130Title">Modelo 130 (IRPF 20%)</strong>
+            <span id="m130Status" class="mini-pill" data-tone="danger">Payable</span>
+          </div>
+          <output id="m130Total" class="model-val num" dir="ltr">€0.00</output>
+          <dl class="model-dl">
+            <div><dt data-text="m130YieldLabel">Net yield (after RETA &amp; 5%)</dt><dd id="m130NetYield" class="num" dir="ltr">€0.00</dd></div>
+            <div><dt data-text="m130GrossLabel">20% advance</dt><dd id="m130Gross20" class="num" dir="ltr">€0.00</dd></div>
+            <div id="m130RetRow" hidden><dt data-text="m130RetLabel">IRPF withheld</dt><dd id="m130RetVal" class="num" dir="ltr">€0.00</dd></div>
+            <div id="m130PriorRow" hidden><dt data-text="m130PriorLabel">Prior M130 paid</dt><dd id="m130PriorVal" class="num" dir="ltr">€0.00</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="alloc-block">
+        <div class="chart-head">
+          <h2 class="chart-title" data-text="chartTitle">Quarterly Cash Allocation</h2>
+          <small id="effectiveRate" class="muted num" dir="ltr"></small>
+        </div>
+        <svg id="splitSvg" viewBox="0 0 600 28" role="img" aria-label="Quarterly cash allocation bar"></svg>
+        <div class="legend">
+          <span class="leg-item"><i class="swatch sw-net"></i><span data-text="legNet">Net cash</span> <b id="pctNet" class="num">0%</b></span>
+          <span class="leg-item"><i class="swatch sw-exp"></i><span data-text="legExp">Exp. + RETA</span> <b id="pctExp" class="num">0%</b></span>
+          <span class="leg-item"><i class="swatch sw-iva"></i><span data-text="legIva">IVA</span> <b id="pctIva" class="num">0%</b></span>
+          <span class="leg-item"><i class="swatch sw-irpf"></i><span data-text="legIrpf">IRPF</span> <b id="pctIrpf" class="num">0%</b></span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="m130SettingsHeading">Modelo 130 &amp; Carryover Adjustments</h3>
+      <p class="sub-label" data-text="diff5Label"></p>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-diff5="1" data-text="diff5On">Enabled (5%)</button>
+        <button type="button" class="rule-btn" data-diff5="0" data-text="diff5Off">Disabled (0%)</button>
+      </div>
+      <div class="dialog-field">
+        <label for="priorIvaCredit" data-text="priorIvaLabel">Prior quarter IVA credit to offset (EUR)</label>
+        <input id="priorIvaCredit" type="number" inputmode="decimal" min="0" max="1000000" step="10" value="0">
+      </div>
+      <p class="sub-label" data-text="ytdHint"></p>
+      <div class="dialog-grid">
+        <div class="dialog-field">
+          <label for="priorYtdIncome" data-text="priorIncomeLabel">Prior YTD income</label>
+          <input id="priorYtdIncome" type="number" inputmode="decimal" min="0" max="30000000" step="100" value="0">
+        </div>
+        <div class="dialog-field">
+          <label for="priorYtdExpenses" data-text="priorExpLabel">Prior YTD expenses + RETA</label>
+          <input id="priorYtdExpenses" type="number" inputmode="decimal" min="0" max="30000000" step="100" value="0">
+        </div>
+        <div class="dialog-field">
+          <label for="priorYtdRetentions" data-text="priorRetLabel">Prior YTD IRPF withheld</label>
+          <input id="priorYtdRetentions" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+        </div>
+        <div class="dialog-field">
+          <label for="priorM130Paid" data-text="priorM130Label">Prior M130 already paid</label>
+          <input id="priorM130Paid" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Official Sources (ES)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="es-iva-trimestre.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-iva-trimestre&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

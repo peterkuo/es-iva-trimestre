@@ -1,0 +1,1794 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ES Quarterly IVA & M130 — offline Spanish freelancer (autónomo) Modelo 303 (21%/10%/4% IVA) and Modelo 130 (20% IRPF) quarterly tax reserve calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ES Quarterly IVA & M130">
+  <meta property="og:description" content="Calculate quarterly Modelo 303 (IVA) and Modelo 130 (20% IRPF) reserves for Spanish autónomos offline.">
+  <title>ES Quarterly IVA & M130</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --stone: #8c8778;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head, .section-head, .model-head, .chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.sub-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.status-pill[data-status="clear"] { background: var(--accent-soft); color: var(--accent) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#totalReserve {
+  font-size: clamp(2.05rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.quarter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quarter-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.field, .sub-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  align-content: start;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"], .box-input, .mini-field input, .dialog-field input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.vat-subgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mini-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mini-field label {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-field input {
+  padding: 6px 8px;
+  font-size: 0.92rem;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vat-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pill-xs {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.pill-xs[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.2;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.model-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.model-box strong { font-size: 0.9rem }
+
+.mini-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.mini-pill[data-tone="warn"] { background: var(--warn-soft); color: var(--warn) }
+.mini-pill[data-tone="danger"] { background: var(--danger-soft); color: var(--danger) }
+
+.model-val {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.model-dl {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.model-dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.model-dl > div[hidden] { display: none }
+
+.model-dl dt { color: var(--muted) }
+.model-dl dd { margin: 0; font-weight: 600 }
+
+.carry-note {
+  font-size: 0.76rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.carry-note[hidden] { display: none }
+
+.alloc-block {
+  display: grid;
+  gap: 8px;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+#splitSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.legend {
+  display: flex;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.leg-item b { color: var(--ink) }
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.sw-net { background: var(--accent) }
+.sw-exp { background: var(--stone) }
+.sw-iva { background: var(--warn) }
+.sw-irpf { background: var(--danger) }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .num-grid, .models-grid { grid-template-columns: 1fr }
+  .vat-subgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .mode-row { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+
+/* Help dialog, share button, carryover settings, update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  margin-bottom: .75rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.help-section {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 6px 10px;
+}
+
+.rule-btn {
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dialog-field {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.dialog-field label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.dialog-field input {
+  padding: 6px 8px;
+  font-size: 0.92rem;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ES Quarterly IVA &amp; M130</strong>
+          <span class="region-badge" data-text="regionBadge">ES Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Quarterly Hacienda reserve (M303 + M130)</span>
+        <span id="statusPill" class="status-pill" data-status="pay">Reserve due</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalReserve" dir="ltr">€0.00</output>
+        <span id="reserveBreakdown" class="sub-metric num" dir="ltr"></span>
+      </div>
+      <div class="quarter-bar" role="group" aria-label="Quarter">
+        <div class="quarter-meta">
+          <span class="muted" data-text="quarterLabel">Quarter</span>
+          <small id="deadlineNote" class="muted"></small>
+        </div>
+        <div class="pill-row">
+          <button type="button" class="pill-sm" data-quarter="1T">1T</button>
+          <button type="button" class="pill-sm" data-quarter="2T">2T</button>
+          <button type="button" class="pill-sm" data-quarter="3T">3T</button>
+          <button type="button" class="pill-sm" data-quarter="4T">4T</button>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="netAfterLabel">Est. net cash left (after taxes &amp; RETA)</span>
+        <strong id="netAfterTax" class="num accent-text" dir="ltr">€0.00</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="section-head">
+          <span class="label" data-text="salesHeading">Quarterly sales (base ex-IVA)</span>
+          <small id="salesTotalNote" class="muted num" dir="ltr"></small>
+        </div>
+        <label for="sales21" class="sub-label" data-text="sales21Label">21% General (EUR)</label>
+        <div class="stepper">
+          <button id="sales21Down" type="button" aria-label="-500">−500</button>
+          <input id="sales21" type="number" inputmode="decimal" min="0" max="10000000" step="100" value="9000">
+          <button id="sales21Up" type="button" aria-label="+500">+500</button>
+        </div>
+        <div class="vat-subgrid">
+          <div class="mini-field">
+            <label for="sales10" data-text="sales10Label">10% Reduced</label>
+            <input id="sales10" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+          </div>
+          <div class="mini-field">
+            <label for="sales4" data-text="sales4Label">4% Super-red.</label>
+            <input id="sales4" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+          </div>
+          <div class="mini-field">
+            <label for="sales0" data-text="sales0Label">0% Exempt / EU B2B</label>
+            <input id="sales0" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="expensesHeading">Deductible expenses &amp; Input IVA</span>
+        <div class="num-grid">
+          <div class="sub-field">
+            <label for="expenseBase" class="sub-label" data-text="expenseBaseLabel">Deductible expenses (base ex-IVA)</label>
+            <div class="stepper">
+              <button id="expenseDown" type="button" aria-label="-100">−100</button>
+              <input id="expenseBase" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="1200">
+              <button id="expenseUp" type="button" aria-label="+100">+100</button>
+            </div>
+          </div>
+          <div class="sub-field">
+            <label for="soportadoInput" class="sub-label" data-text="soportadoLabel">IVA soportado (EUR)</label>
+            <input id="soportadoInput" class="box-input" type="number" inputmode="decimal" min="0" max="2500000" step="10" value="252">
+            <div class="vat-pills" role="group" aria-label="Input IVA rate">
+              <button type="button" class="pill-xs" data-vat-mode="21">21%</button>
+              <button type="button" class="pill-xs" data-vat-mode="10">10%</button>
+              <button type="button" class="pill-xs" data-vat-mode="4">4%</button>
+              <button type="button" class="pill-xs" data-vat-mode="manual" data-text="vatManual">Manual €</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="irpfHeading">Social Security (RETA) &amp; IRPF</span>
+        <div class="num-grid">
+          <div class="sub-field">
+            <label for="retaCuota" class="sub-label" data-text="retaLabel">Autónomo quota RETA (quarter, 0% IVA)</label>
+            <div class="stepper">
+              <button id="retaDown" type="button" aria-label="-50">−50</button>
+              <input id="retaCuota" type="number" inputmode="decimal" min="0" max="50000" step="10" value="900">
+              <button id="retaUp" type="button" aria-label="+50">+50</button>
+            </div>
+          </div>
+          <div class="sub-field">
+            <span class="sub-label" data-text="irpfRateLabel">IRPF withheld on your invoices</span>
+            <div class="mode-row" role="group">
+              <button type="button" class="mode-btn" data-irpf="0" data-text="irpf0">0% (B2C / EU)</button>
+              <button type="button" class="mode-btn" data-irpf="7" data-text="irpf7">7% (New)</button>
+              <button type="button" class="mode-btn" data-irpf="15" data-text="irpf15">15% (B2B ES)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card">
+      <div class="models-grid">
+        <article class="model-box">
+          <div class="model-head">
+            <strong data-text="m303Title">Modelo 303 (IVA)</strong>
+            <span id="m303Status" class="mini-pill" data-tone="warn">Payable</span>
+          </div>
+          <output id="m303Total" class="model-val num" dir="ltr">€0.00</output>
+          <dl class="model-dl">
+            <div><dt data-text="m303RepLabel">IVA repercutido</dt><dd id="m303Rep" class="num" dir="ltr">€0.00</dd></div>
+            <div><dt data-text="m303SopLabel">IVA soportado</dt><dd id="m303Sop" class="num" dir="ltr">€0.00</dd></div>
+            <div id="m303PriorRow" hidden><dt data-text="m303PriorLabel">Prior credit</dt><dd id="m303PriorVal" class="num" dir="ltr">€0.00</dd></div>
+          </dl>
+          <small id="m303CarryNote" class="carry-note" hidden></small>
+        </article>
+
+        <article class="model-box">
+          <div class="model-head">
+            <strong data-text="m130Title">Modelo 130 (IRPF 20%)</strong>
+            <span id="m130Status" class="mini-pill" data-tone="danger">Payable</span>
+          </div>
+          <output id="m130Total" class="model-val num" dir="ltr">€0.00</output>
+          <dl class="model-dl">
+            <div><dt data-text="m130YieldLabel">Net yield (after RETA &amp; 5%)</dt><dd id="m130NetYield" class="num" dir="ltr">€0.00</dd></div>
+            <div><dt data-text="m130GrossLabel">20% advance</dt><dd id="m130Gross20" class="num" dir="ltr">€0.00</dd></div>
+            <div id="m130RetRow" hidden><dt data-text="m130RetLabel">IRPF withheld</dt><dd id="m130RetVal" class="num" dir="ltr">€0.00</dd></div>
+            <div id="m130PriorRow" hidden><dt data-text="m130PriorLabel">Prior M130 paid</dt><dd id="m130PriorVal" class="num" dir="ltr">€0.00</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <div class="alloc-block">
+        <div class="chart-head">
+          <h2 class="chart-title" data-text="chartTitle">Quarterly Cash Allocation</h2>
+          <small id="effectiveRate" class="muted num" dir="ltr"></small>
+        </div>
+        <svg id="splitSvg" viewBox="0 0 600 28" role="img" aria-label="Quarterly cash allocation bar"></svg>
+        <div class="legend">
+          <span class="leg-item"><i class="swatch sw-net"></i><span data-text="legNet">Net cash</span> <b id="pctNet" class="num">0%</b></span>
+          <span class="leg-item"><i class="swatch sw-exp"></i><span data-text="legExp">Exp. + RETA</span> <b id="pctExp" class="num">0%</b></span>
+          <span class="leg-item"><i class="swatch sw-iva"></i><span data-text="legIva">IVA</span> <b id="pctIva" class="num">0%</b></span>
+          <span class="leg-item"><i class="swatch sw-irpf"></i><span data-text="legIrpf">IRPF</span> <b id="pctIrpf" class="num">0%</b></span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="m130SettingsHeading">Modelo 130 &amp; Carryover Adjustments</h3>
+      <p class="sub-label" data-text="diff5Label"></p>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-diff5="1" data-text="diff5On">Enabled (5%)</button>
+        <button type="button" class="rule-btn" data-diff5="0" data-text="diff5Off">Disabled (0%)</button>
+      </div>
+      <div class="dialog-field">
+        <label for="priorIvaCredit" data-text="priorIvaLabel">Prior quarter IVA credit to offset (EUR)</label>
+        <input id="priorIvaCredit" type="number" inputmode="decimal" min="0" max="1000000" step="10" value="0">
+      </div>
+      <p class="sub-label" data-text="ytdHint"></p>
+      <div class="dialog-grid">
+        <div class="dialog-field">
+          <label for="priorYtdIncome" data-text="priorIncomeLabel">Prior YTD income</label>
+          <input id="priorYtdIncome" type="number" inputmode="decimal" min="0" max="30000000" step="100" value="0">
+        </div>
+        <div class="dialog-field">
+          <label for="priorYtdExpenses" data-text="priorExpLabel">Prior YTD expenses + RETA</label>
+          <input id="priorYtdExpenses" type="number" inputmode="decimal" min="0" max="30000000" step="100" value="0">
+        </div>
+        <div class="dialog-field">
+          <label for="priorYtdRetentions" data-text="priorRetLabel">Prior YTD IRPF withheld</label>
+          <input id="priorYtdRetentions" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+        </div>
+        <div class="dialog-field">
+          <label for="priorM130Paid" data-text="priorM130Label">Prior M130 already paid</label>
+          <input id="priorM130Paid" type="number" inputmode="decimal" min="0" max="10000000" step="50" value="0">
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Official Sources (ES)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-iva-trimestre&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Spain-specific app: UI supports Spanish (es) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "ES Quarterly IVA & M130",
+    "regionBadge": "ES Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Quarterly Hacienda reserve (M303 + M130)",
+    "reserveSplit": "M303 IVA: {iva} · M130 IRPF: {irpf}",
+    "quarterLabel": "Quarter",
+    "deadlineText": "AEAT window: {window} ({months})",
+    "statusPay": "Reserve due",
+    "statusClear": "€0 payable",
+    "netAfterLabel": "Est. net cash left (after taxes & RETA)",
+    "salesHeading": "Quarterly sales (base ex-IVA)",
+    "sales21Label": "21% General (EUR)",
+    "sales10Label": "10% Reduced",
+    "sales4Label": "4% Super-red.",
+    "sales0Label": "0% Exempt / EU B2B",
+    "expensesHeading": "Deductible expenses & Input IVA",
+    "expenseBaseLabel": "Deductible expenses (base ex-IVA)",
+    "soportadoLabel": "IVA soportado (EUR)",
+    "vatManual": "Manual €",
+    "irpfHeading": "Social Security (RETA) & IRPF",
+    "retaLabel": "Autónomo quota RETA (quarter, 0% IVA)",
+    "irpfRateLabel": "IRPF withheld on your invoices",
+    "irpf0": "0% (B2C / EU)",
+    "irpf7": "7% (New autónomo)",
+    "irpf15": "15% (B2B Spain)",
+    "m303Title": "Modelo 303 (IVA)",
+    "m303Pay": "Payable",
+    "m303Comp": "Carry forward",
+    "m303Zero": "Settled €0",
+    "m303RepLabel": "IVA repercutido",
+    "m303SopLabel": "IVA soportado",
+    "m303PriorLabel": "Prior credit",
+    "m303CarryNote": "Credit to carry forward: {amt}",
+    "m130Title": "Modelo 130 (IRPF 20%)",
+    "m130Pay": "Payable",
+    "m130Covered": "Covered by ret.",
+    "m130Loss": "No positive profit",
+    "m130YieldLabel": "Net yield (after RETA & 5%)",
+    "m130GrossLabel": "20% advance",
+    "m130RetLabel": "IRPF withheld",
+    "m130PriorLabel": "Prior M130 paid",
+    "chartTitle": "Quarterly Cash Allocation",
+    "legNet": "Net cash",
+    "legExp": "Exp. + RETA",
+    "legIva": "IVA (303 + sop.)",
+    "legIrpf": "IRPF (130 + ret.)",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Spain AEAT 2025–2026 rules). Not official tax, accounting, or legal advice.",
+    "m130SettingsHeading": "Modelo 130 & Carryover Adjustments",
+    "diff5Label": "5% hard-to-justify expense deduction (Directa Simplificada, cap €2,000/yr)",
+    "diff5On": "Enabled (5%)",
+    "diff5Off": "Disabled (0%)",
+    "priorIvaLabel": "Prior quarter IVA credit to offset (EUR)",
+    "ytdHint": "Optional YTD cumulative inputs (for 2T–4T Modelo 130):",
+    "priorIncomeLabel": "Prior YTD income (EUR)",
+    "priorExpLabel": "Prior YTD expenses + RETA (EUR)",
+    "priorRetLabel": "Prior YTD IRPF withheld (EUR)",
+    "priorM130Label": "Prior M130 already paid (EUR)",
+    "regionHeading": "Applicable Country & Official Sources (ES)",
+    "regionNotice": "Built exclusively for Spanish self-employed workers (autónomos) in Spain (ES). Constants follow Ley 37/1992 del IVA (21% / 10% / 4% rates), LIRPF / RIRPF Art. 109–110 Modelo 130 (20% quarterly payment on cumulative YTD profit, 5% gastos de difícil justificación capped at €2,000/yr), and AEAT filing windows (1T–3T: 1–20 Apr/Jul/Oct; 4T: 1–30 Jan). Local estimate only — confirm exact figures in Sede Electrónica AEAT or with your gestor.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "ES Quarterly IVA & M130 ({q} · {window})\nSales base: {sales} · Exp+RETA: {exp}\nModelo 303 (IVA): {m303}\nModelo 130 (IRPF): {m130}\nTotal reserve needed: {total}\nEst. net cash left: {net}"
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "IVA y Modelo 130 Trimestral",
+    "regionBadge": "Solo España",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda y Normativa",
+    "close": "Cerrar",
+    "heroLabel": "Reserva fiscal del trimestre (M303 + M130)",
+    "reserveSplit": "M303 IVA: {iva} · M130 IRPF: {irpf}",
+    "quarterLabel": "Trimestre",
+    "deadlineText": "Plazo AEAT: {window} ({months})",
+    "statusPay": "A ingresar",
+    "statusClear": "0 € a pagar",
+    "netAfterLabel": "Neto estimado tras impuestos y RETA",
+    "salesHeading": "Facturación del trimestre (base sin IVA)",
+    "sales21Label": "General 21% (EUR)",
+    "sales10Label": "Reducido 10%",
+    "sales4Label": "Superred. 4%",
+    "sales0Label": "0% Exento / UE",
+    "expensesHeading": "Gastos deducibles e IVA soportado",
+    "expenseBaseLabel": "Gastos deducibles (base sin IVA)",
+    "soportadoLabel": "IVA soportado (EUR)",
+    "vatManual": "Manual €",
+    "irpfHeading": "Cuota RETA y Retención IRPF",
+    "retaLabel": "Cuota autónomos RETA (trimestre, sin IVA)",
+    "irpfRateLabel": "Retención IRPF en tus facturas",
+    "irpf0": "0% (B2C / UE)",
+    "irpf7": "7% (Nuevo autónomo)",
+    "irpf15": "15% (B2B España)",
+    "m303Title": "Modelo 303 (IVA)",
+    "m303Pay": "A ingresar",
+    "m303Comp": "A compensar",
+    "m303Zero": "Cuota cero",
+    "m303RepLabel": "IVA repercutido",
+    "m303SopLabel": "IVA soportado",
+    "m303PriorLabel": "A compensar ant.",
+    "m303CarryNote": "Saldo a compensar siguiente trim.: {amt}",
+    "m130Title": "Modelo 130 (IRPF 20%)",
+    "m130Pay": "A ingresar",
+    "m130Covered": "Cubierto por ret.",
+    "m130Loss": "Sin rendimiento positivo",
+    "m130YieldLabel": "Rendimiento neto (tras RETA y 5%)",
+    "m130GrossLabel": "Pago fracc. 20%",
+    "m130RetLabel": "Retenciones IRPF",
+    "m130PriorLabel": "M130 trimestres ant.",
+    "chartTitle": "Reparto del ingreso trimestral",
+    "legNet": "Neto bolsillo",
+    "legExp": "Gastos + RETA",
+    "legIva": "IVA (303 + sop.)",
+    "legIrpf": "IRPF (130 + ret.)",
+    "copySummary": "Copiar resumen",
+    "reset": "Restablecer",
+    "copied": "Resumen copiado al portapapeles.",
+    "copyFallback": "No se pudo copiar. Selecciona y copia el texto en pantalla.",
+    "resetDone": "Valores restablecidos.",
+    "undo": "Deshacer",
+    "disclaimerShort": "Solo estimación local de referencia (AEAT España 2025–2026). No sustituye el consejo de un gestor ni es asesoría oficial.",
+    "m130SettingsHeading": "Ajustes Modelo 130 y Arrastres",
+    "diff5Label": "5% gastos de difícil justificación (Directa Simplificada, tope 2.000 €/año)",
+    "diff5On": "Activado (5%)",
+    "diff5Off": "Desactivado (0%)",
+    "priorIvaLabel": "IVA a compensar de trimestres anteriores (EUR)",
+    "ytdHint": "Acumulado YTD opcional (para Modelo 130 en 2T–4T):",
+    "priorIncomeLabel": "Ingresos acumulados previos (EUR)",
+    "priorExpLabel": "Gastos + RETA acumulados previos (EUR)",
+    "priorRetLabel": "Retenciones IRPF acumuladas previas (EUR)",
+    "priorM130Label": "M130 ya ingresados antes (EUR)",
+    "regionHeading": "País de aplicación y fuentes oficiales (ES)",
+    "regionNotice": "Herramienta exclusiva para autónomos en España (ES). Aplica los tipos de la Ley 37/1992 del IVA (21% / 10% / 4%), el Modelo 130 (LIRPF / RIRPF art. 109–110: 20% sobre rendimiento neto acumulado y 5% de difícil justificación con tope de 2.000 €/año) y los plazos AEAT (1T–3T: 1–20 abr/jul/oct; 4T: 1–30 ene). Cálculo orientativo en tu dispositivo: verifica los importes finales en la Sede Electrónica de la AEAT o con tu gestoría.",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir ni copiar el enlace.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "summaryTemplate": "IVA y Modelo 130 ({q} · {window})\nBase ventas: {sales} · Gastos+RETA: {exp}\nModelo 303 (IVA): {m303}\nModelo 130 (IRPF): {m130}\nReserva total AEAT: {total}\nNeto estimado: {net}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Spanish Freelancer (Autónomo) Quarterly Modelo 303 (IVA) + Modelo 130 (IRPF) Engine
+// Official 2025-2026 AEAT Constants:
+// - IVA rates (Ley 37/1992): General 21%, Reducido 10%, Superreducido 4%, Exento/ROI 0%
+// - Modelo 130 (LIRPF / RIRPF Art. 109-110): 20% advance on cumulative YTD net yield
+// - Estimación Directa Simplificada: 5% gastos de difícil justificación (capped at €2,000/yr)
+
+const QUARTER_DEADLINES = Object.freeze({
+  '1T': { months: 'Jan–Mar', monthsEs: 'ene–mar', windowEn: '1–20 Apr', windowEs: '1–20 abr' },
+  '2T': { months: 'Apr–Jun', monthsEs: 'abr–jun', windowEn: '1–20 Jul', windowEs: '1–20 jul' },
+  '3T': { months: 'Jul–Sep', monthsEs: 'jul–sep', windowEn: '1–20 Oct', windowEs: '1–20 oct' },
+  '4T': { months: 'Oct–Dec', monthsEs: 'oct–dic', windowEn: '1–30 Jan', windowEs: '1–30 ene' }
+});
+
+const DIFFICULTY_RATE = 0.05;
+const DIFFICULTY_ANNUAL_CAP = 2000;
+const M130_RATE = 0.20;
+
+function round2(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+function clampMoney(value, fallback, min = 0, max = 10_000_000) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return round2(Math.min(max, Math.max(min, num)));
+}
+
+function normalizeConfig(raw = {}) {
+  const quarter = Object.hasOwn(QUARTER_DEADLINES, raw.quarter) ? raw.quarter : '1T';
+  const sales21 = clampMoney(raw.sales21, 9000);
+  const sales10 = clampMoney(raw.sales10, 0);
+  const sales4 = clampMoney(raw.sales4, 0);
+  const sales0 = clampMoney(raw.sales0, 0);
+  const expenseBase = clampMoney(raw.expenseBase, 1200);
+  const expenseVatMode = ['21', '10', '4', 'manual'].includes(String(raw.expenseVatMode))
+    ? String(raw.expenseVatMode)
+    : '21';
+  const manualIvaSoportado = clampMoney(raw.manualIvaSoportado, round2(expenseBase * 0.21), 0, 2_500_000);
+  const retaCuota = clampMoney(raw.retaCuota, 900, 0, 50_000);
+  const irpfRate = [0, 7, 15].includes(Number(raw.irpfRate)) ? Number(raw.irpfRate) : 0;
+  const useDifficulty5 = raw.useDifficulty5 === undefined ? true : Boolean(raw.useDifficulty5);
+  const priorIvaCredit = clampMoney(raw.priorIvaCredit, 0, 0, 1_000_000);
+  const priorYtdIncome = clampMoney(raw.priorYtdIncome, 0, 0, 30_000_000);
+  const priorYtdExpenses = clampMoney(raw.priorYtdExpenses, 0, 0, 30_000_000);
+  const priorYtdRetentions = clampMoney(raw.priorYtdRetentions, 0, 0, 10_000_000);
+  const priorM130Paid = clampMoney(raw.priorM130Paid, 0, 0, 10_000_000);
+
+  return {
+    quarter,
+    sales21,
+    sales10,
+    sales4,
+    sales0,
+    expenseBase,
+    expenseVatMode,
+    manualIvaSoportado,
+    retaCuota,
+    irpfRate,
+    useDifficulty5,
+    priorIvaCredit,
+    priorYtdIncome,
+    priorYtdExpenses,
+    priorYtdRetentions,
+    priorM130Paid
+  };
+}
+
+function computeQuarterlyTaxes(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+
+  // Modelo 303: IVA Repercutido (21% + 10% + 4%) - IVA Soportado - Prior IVA Credit
+  const ivaRep21 = round2(config.sales21 * 0.21);
+  const ivaRep10 = round2(config.sales10 * 0.10);
+  const ivaRep4 = round2(config.sales4 * 0.04);
+  const ivaRepercutido = round2(ivaRep21 + ivaRep10 + ivaRep4);
+  const salesTotalBase = round2(config.sales21 + config.sales10 + config.sales4 + config.sales0);
+
+  const ivaSoportado = config.expenseVatMode === 'manual'
+    ? config.manualIvaSoportado
+    : round2(config.expenseBase * (Number(config.expenseVatMode) / 100));
+
+  const m303NetRaw = round2(ivaRepercutido - ivaSoportado - config.priorIvaCredit);
+  const m303Due = m303NetRaw > 0 ? m303NetRaw : 0;
+  const m303CarryForward = m303NetRaw < 0 ? round2(-m303NetRaw) : 0;
+  const m303Status = m303NetRaw > 0 ? 'pay' : m303NetRaw < 0 ? 'compensate' : 'zero';
+
+  // Modelo 130: 20% IRPF on cumulative YTD net yield (Estimación Directa Simplificada)
+  const ytdIncome = round2(salesTotalBase + config.priorYtdIncome);
+  const ytdDirectExpenses = round2(config.expenseBase + config.retaCuota + config.priorYtdExpenses);
+  const preliminaryYield = round2(ytdIncome - ytdDirectExpenses);
+
+  const difficultyAllowance = config.useDifficulty5 && preliminaryYield > 0
+    ? round2(Math.min(DIFFICULTY_ANNUAL_CAP, preliminaryYield * DIFFICULTY_RATE))
+    : 0;
+  const netYieldYtd = round2(preliminaryYield - difficultyAllowance);
+  const irpf20Gross = netYieldYtd > 0 ? round2(netYieldYtd * M130_RATE) : 0;
+
+  const currentRetentions = round2(salesTotalBase * (config.irpfRate / 100));
+  const totalRetentionsYtd = round2(currentRetentions + config.priorYtdRetentions);
+
+  const m130Raw = round2(irpf20Gross - totalRetentionsYtd - config.priorM130Paid);
+  const m130Due = m130Raw > 0 ? m130Raw : 0;
+  const m130Status = m130Due > 0 ? 'pay' : (netYieldYtd <= 0 ? 'loss' : 'covered');
+
+  // Total quarterly reserve & net cash flow
+  const totalReserveDue = round2(m303Due + m130Due);
+  const quarterExpensesTotal = round2(config.expenseBase + config.retaCuota);
+  const quarterCashIn = round2(salesTotalBase + ivaRepercutido - currentRetentions);
+  const quarterCashOut = round2(config.expenseBase + ivaSoportado + config.retaCuota + m303Due + m130Due);
+  const quarterNetCash = round2(quarterCashIn - quarterCashOut);
+
+  // Allocation breakdown relative to quarter gross billed (salesTotalBase + ivaRepercutido)
+  const grossBilled = round2(salesTotalBase + ivaRepercutido);
+  const netPositive = Math.max(0, quarterNetCash);
+  const irpfTotalQuarter = round2(m130Due + currentRetentions);
+  const ivaCashOut = round2(m303Due + ivaSoportado);
+  const totalOutflow = round2(netPositive + quarterExpensesTotal + ivaCashOut + irpfTotalQuarter);
+  const denom = totalOutflow > 0 ? totalOutflow : 1;
+
+  const shares = {
+    netPct: round2((netPositive / denom) * 100),
+    expPct: round2((quarterExpensesTotal / denom) * 100),
+    ivaPct: round2((ivaCashOut / denom) * 100),
+    irpfPct: round2((irpfTotalQuarter / denom) * 100),
+    hasData: totalOutflow > 0
+  };
+
+  return {
+    config,
+    deadline: QUARTER_DEADLINES[config.quarter],
+    salesTotalBase,
+    ivaRep21,
+    ivaRep10,
+    ivaRep4,
+    ivaRepercutido,
+    ivaSoportado,
+    m303NetRaw,
+    m303Due,
+    m303CarryForward,
+    m303Status,
+    ytdIncome,
+    ytdDirectExpenses,
+    preliminaryYield,
+    difficultyAllowance,
+    netYieldYtd,
+    irpf20Gross,
+    currentRetentions,
+    totalRetentionsYtd,
+    m130Raw,
+    m130Due,
+    m130Status,
+    totalReserveDue,
+    quarterExpensesTotal,
+    quarterNetCash,
+    grossBilled,
+    irpfTotalQuarter,
+    shares
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    QUARTER_DEADLINES,
+    DIFFICULTY_RATE,
+    DIFFICULTY_ANNUAL_CAP,
+    M130_RATE,
+    round2,
+    normalizeConfig,
+    computeQuarterlyTaxes
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'es-iva-trimestre.language';
+const stateKey = 'es-iva-trimestre.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  quarter: '1T',
+  sales21: 9000,
+  sales10: 0,
+  sales4: 0,
+  sales0: 0,
+  expenseBase: 1200,
+  expenseVatMode: '21',
+  manualIvaSoportado: 252,
+  retaCuota: 900,
+  irpfRate: 0,
+  useDifficulty5: true,
+  priorIvaCredit: 0,
+  priorYtdIncome: 0,
+  priorYtdExpenses: 0,
+  priorYtdRetentions: 0,
+  priorM130Paid: 0
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(amount) {
+  const sign = amount < -0.005 ? '−' : '';
+  const abs = Math.abs(amount);
+  return sign + '€' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'es-iva-trimestre', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderSplitBar(res) {
+  const svg = el('splitSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 28;
+  if (!res.shares.hasData) {
+    svg.replaceChildren(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ebe8dd' }));
+    return;
+  }
+  const segments = [
+    { pct: res.shares.netPct, color: '#2f5746' },
+    { pct: res.shares.expPct, color: '#8c8778' },
+    { pct: res.shares.ivaPct, color: '#9a5b13' },
+    { pct: res.shares.irpfPct, color: '#a63429' }
+  ];
+  const nodes = [];
+  let x = 0;
+  for (const seg of segments) {
+    const w = (seg.pct / 100) * W;
+    if (w > 0.2) {
+      nodes.push(svgEl('rect', { x: x.toFixed(2), y: 0, width: w.toFixed(2), height: H, fill: seg.color }));
+      x += w;
+    }
+  }
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeQuarterlyTaxes(state);
+  state = res.config;
+
+  // Hero card
+  const pill = el('statusPill');
+  pill.dataset.status = res.totalReserveDue > 0 ? 'pay' : 'clear';
+  pill.textContent = res.totalReserveDue > 0 ? t.statusPay : t.statusClear;
+
+  el('totalReserve').textContent = formatEur(res.totalReserveDue);
+  el('reserveBreakdown').textContent = t.reserveSplit
+    .replace('{iva}', formatEur(res.m303Due))
+    .replace('{irpf}', formatEur(res.m130Due));
+
+  el('deadlineNote').textContent = t.deadlineText
+    .replace('{window}', code === 'es' ? res.deadline.windowEs : res.deadline.windowEn)
+    .replace('{months}', code === 'es' ? res.deadline.monthsEs : res.deadline.months);
+
+  el('netAfterTax').textContent = formatEur(res.quarterNetCash);
+  el('salesTotalNote').textContent = formatEur(res.salesTotalBase);
+
+  // Active button states
+  for (const btn of document.querySelectorAll('[data-quarter]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.quarter === state.quarter));
+  }
+  for (const btn of document.querySelectorAll('[data-vat-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.vatMode === state.expenseVatMode));
+  }
+  for (const btn of document.querySelectorAll('[data-irpf]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.irpf) === state.irpfRate));
+  }
+  for (const btn of document.querySelectorAll('[data-diff5]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.diff5 === '1') === state.useDifficulty5));
+  }
+
+  // Sync numeric inputs without disrupting focused typing
+  const inputMap = {
+    sales21: state.sales21,
+    sales10: state.sales10,
+    sales4: state.sales4,
+    sales0: state.sales0,
+    expenseBase: state.expenseBase,
+    soportadoInput: res.ivaSoportado,
+    retaCuota: state.retaCuota,
+    priorIvaCredit: state.priorIvaCredit,
+    priorYtdIncome: state.priorYtdIncome,
+    priorYtdExpenses: state.priorYtdExpenses,
+    priorYtdRetentions: state.priorYtdRetentions,
+    priorM130Paid: state.priorM130Paid
+  };
+  for (const [id, val] of Object.entries(inputMap)) {
+    const node = el(id);
+    if (node && document.activeElement !== node) {
+      node.value = String(val);
+    }
+  }
+
+  // Modelo 303 card
+  const m303Pill = el('m303Status');
+  if (res.m303Status === 'pay') {
+    m303Pill.dataset.tone = 'warn';
+    m303Pill.textContent = t.m303Pay;
+    el('m303Total').textContent = formatEur(res.m303Due);
+  } else if (res.m303Status === 'compensate') {
+    m303Pill.dataset.tone = 'ok';
+    m303Pill.textContent = t.m303Comp;
+    el('m303Total').textContent = formatEur(-res.m303CarryForward);
+  } else {
+    m303Pill.dataset.tone = 'ok';
+    m303Pill.textContent = t.m303Zero;
+    el('m303Total').textContent = formatEur(0);
+  }
+  el('m303Rep').textContent = '+' + formatEur(res.ivaRepercutido);
+  el('m303Sop').textContent = '−' + formatEur(res.ivaSoportado);
+  el('m303PriorRow').hidden = state.priorIvaCredit <= 0;
+  el('m303PriorVal').textContent = '−' + formatEur(state.priorIvaCredit);
+  const carryNote = el('m303CarryNote');
+  carryNote.hidden = res.m303CarryForward <= 0;
+  if (res.m303CarryForward > 0) {
+    carryNote.textContent = t.m303CarryNote.replace('{amt}', formatEur(res.m303CarryForward));
+  }
+
+  // Modelo 130 card
+  const m130Pill = el('m130Status');
+  if (res.m130Status === 'pay') {
+    m130Pill.dataset.tone = 'danger';
+    m130Pill.textContent = t.m130Pay;
+  } else if (res.m130Status === 'loss') {
+    m130Pill.dataset.tone = 'ok';
+    m130Pill.textContent = t.m130Loss;
+  } else {
+    m130Pill.dataset.tone = 'ok';
+    m130Pill.textContent = t.m130Covered;
+  }
+  el('m130Total').textContent = formatEur(res.m130Due);
+  el('m130NetYield').textContent = formatEur(res.netYieldYtd);
+  el('m130Gross20').textContent = formatEur(res.irpf20Gross);
+  el('m130RetRow').hidden = res.totalRetentionsYtd <= 0;
+  el('m130RetVal').textContent = '−' + formatEur(res.totalRetentionsYtd);
+  el('m130PriorRow').hidden = state.priorM130Paid <= 0;
+  el('m130PriorVal').textContent = '−' + formatEur(state.priorM130Paid);
+
+  // Allocation bar & legend
+  el('pctNet').textContent = res.shares.netPct.toFixed(0) + '%';
+  el('pctExp').textContent = res.shares.expPct.toFixed(0) + '%';
+  el('pctIva').textContent = res.shares.ivaPct.toFixed(0) + '%';
+  el('pctIrpf').textContent = res.shares.irpfPct.toFixed(0) + '%';
+  const effRate = res.salesTotalBase > 0
+    ? ((res.totalReserveDue + res.currentRetentions + state.retaCuota) / res.salesTotalBase) * 100
+    : 0;
+  el('effectiveRate').textContent = res.salesTotalBase > 0
+    ? `${effRate.toFixed(1)}% (AEAT + RETA)`
+    : '';
+  renderSplitBar(res);
+}
+
+function setField(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+function wireMoneyInput(id, key) {
+  const input = el(id);
+  if (!input) return;
+  input.oninput = () => {
+    const val = Number(input.value);
+    if (Number.isFinite(val) && val >= 0) {
+      setField({ [key]: val });
+    }
+  };
+  input.onblur = () => {
+    input.value = String(state[key]);
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-quarter]')) {
+  btn.onclick = () => setField({ quarter: btn.dataset.quarter });
+}
+for (const btn of document.querySelectorAll('[data-vat-mode]')) {
+  btn.onclick = () => setField({ expenseVatMode: btn.dataset.vatMode });
+}
+for (const btn of document.querySelectorAll('[data-irpf]')) {
+  btn.onclick = () => setField({ irpfRate: Number(btn.dataset.irpf) });
+}
+for (const btn of document.querySelectorAll('[data-diff5]')) {
+  btn.onclick = () => setField({ useDifficulty5: btn.dataset.diff5 === '1' });
+}
+
+el('sales21Down').onclick = () => setField({ sales21: Math.max(0, state.sales21 - 500) });
+el('sales21Up').onclick = () => setField({ sales21: state.sales21 + 500 });
+el('expenseDown').onclick = () => setField({ expenseBase: Math.max(0, state.expenseBase - 100) });
+el('expenseUp').onclick = () => setField({ expenseBase: state.expenseBase + 100 });
+el('retaDown').onclick = () => setField({ retaCuota: Math.max(0, state.retaCuota - 50) });
+el('retaUp').onclick = () => setField({ retaCuota: state.retaCuota + 50 });
+
+wireMoneyInput('sales21', 'sales21');
+wireMoneyInput('sales10', 'sales10');
+wireMoneyInput('sales4', 'sales4');
+wireMoneyInput('sales0', 'sales0');
+wireMoneyInput('expenseBase', 'expenseBase');
+wireMoneyInput('retaCuota', 'retaCuota');
+wireMoneyInput('priorIvaCredit', 'priorIvaCredit');
+wireMoneyInput('priorYtdIncome', 'priorYtdIncome');
+wireMoneyInput('priorYtdExpenses', 'priorYtdExpenses');
+wireMoneyInput('priorYtdRetentions', 'priorYtdRetentions');
+wireMoneyInput('priorM130Paid', 'priorM130Paid');
+
+el('soportadoInput').oninput = () => {
+  const val = Number(el('soportadoInput').value);
+  if (Number.isFinite(val) && val >= 0) {
+    setField({ expenseVatMode: 'manual', manualIvaSoportado: val });
+  }
+};
+el('soportadoInput').onblur = () => {
+  const res = computeQuarterlyTaxes(state);
+  el('soportadoInput').value = String(res.ivaSoportado);
+};
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeQuarterlyTaxes(state);
+  const windowStr = code === 'es' ? res.deadline.windowEs : res.deadline.windowEn;
+  const text = t.summaryTemplate
+    .replace('{q}', state.quarter)
+    .replace('{window}', windowStr)
+    .replace('{sales}', formatEur(res.salesTotalBase))
+    .replace('{exp}', formatEur(res.quarterExpensesTotal))
+    .replace('{m303}', res.m303CarryForward > 0 ? formatEur(-res.m303CarryForward) + ' (' + t.m303Comp + ')' : formatEur(res.m303Due))
+    .replace('{m130}', formatEur(res.m130Due))
+    .replace('{total}', formatEur(res.totalReserveDue))
+    .replace('{net}', formatEur(res.quarterNetCash));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
