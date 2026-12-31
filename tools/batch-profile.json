@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "ES-IVA-AMOUNT-001: Non-negative EUR with 2 decimal places up to 10,000,000.00 EUR",
+      "regional": true
+    },
+    "sales21Field": {
+      "kind": "field",
+      "basis": "ES-IVA-FIELD-001: Invalid sales21 retracts Modelo 303 due and recovers cleanly",
+      "regional": true
+    },
+    "diff5CapBoundary": {
+      "kind": "boundary",
+      "basis": "ES-M130-DIFF5-CAP-2000: 5% difficulty allowance saturates at 2,000.00 EUR (200000 cents)",
+      "regional": true
+    },
+    "m303SignBoundary": {
+      "kind": "boundary",
+      "basis": "ES-M303-SIGN-BOUNDARY: Output IVA 210.00 EUR vs input IVA transitions a_ingresar -> cero -> a_compensar",
+      "regional": true
+    },
+    "ieee754HalfUpBoundary": {
+      "kind": "boundary",
+      "basis": "ES-M303-IEEE754-HALF-UP: Exact 21.50 * 21% = 4.515 rounds HALF_UP to 452 cents (not 451)",
+      "regional": true
+    }
+  }
+}

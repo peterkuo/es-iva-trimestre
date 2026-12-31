@@ -32,6 +32,7 @@
 }
 
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -41,6 +42,7 @@ body {
 }
 
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
@@ -129,6 +131,7 @@ button:active { filter: brightness(0.92) }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 
 .card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -240,6 +243,7 @@ button:active { filter: brightness(0.92) }
 .accent-text { color: var(--accent) }
 
 .field, .sub-field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -278,6 +282,7 @@ button:active { filter: brightness(0.92) }
 }
 
 .mini-field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 4px;
   min-width: 0;
@@ -287,9 +292,8 @@ button:active { filter: brightness(0.92) }
   font-size: 0.74rem;
   color: var(--muted);
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  line-height: 1.2;
 }
 
 .mini-field input {
@@ -565,6 +569,7 @@ p { margin-top: .25rem }
 }
 
 .dialog-field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 4px;
   margin-top: 6px;
@@ -655,3 +660,39 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+.review-banner {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2c58a;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.draft-error {
+  color: var(--danger);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+body .pending-input { display: none !important; }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+
+dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }

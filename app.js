@@ -2,7 +2,8 @@
 
 const el = id => document.getElementById(id);
 const storageKey = 'es-iva-trimestre.language';
-const stateKey = 'es-iva-trimestre.state.v1';
+const legacyStateKey = 'es-iva-trimestre.state.v1';
+const stateKey = 'es-iva-trimestre.state.v2';
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
@@ -28,6 +29,22 @@ const DEFAULT_STATE = Object.freeze({
   priorM130Paid: 0
 });
 
+const MONEY_INPUT_KEYS = Object.freeze({
+  sales21: 'sales21',
+  sales10: 'sales10',
+  sales4: 'sales4',
+  sales0: 'sales0',
+  expenseBase: 'expenseBase',
+  soportadoInput: 'manualIvaSoportado',
+  retaCuota: 'retaCuota',
+  priorIvaCredit: 'priorIvaCredit',
+  priorYtdIncome: 'priorYtdIncome',
+  priorYtdExpenses: 'priorYtdExpenses',
+  priorYtdRetentions: 'priorYtdRetentions',
+  priorM130Paid: 'priorM130Paid'
+});
+
+const invalidDrafts = new Map();
 let state = loadState();
 let lastUndoSnapshot = null;
 let toastTimer = 0;
@@ -58,21 +75,45 @@ function showToast(message, options = {}) {
   }, durationMs);
 }
 
+// Non-destructive v1 -> v2 load & migration; preserves invalid/future v2 untouched.
 function loadState() {
   try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_STATE);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
-    return normalizeConfig(parsed);
+    const rawV2 = localStorage.getItem(stateKey);
+    if (rawV2 !== null) {
+      const parsedV2 = JSON.parse(rawV2);
+      if (isValidStateV2(parsedV2)) {
+        return normalizeConfig(parsedV2);
+      }
+      // Corrupt or future schema v2: fall back safely in memory without overwriting storage.
+      return normalizeConfig(DEFAULT_STATE);
+    }
+    const rawV1 = localStorage.getItem(legacyStateKey);
+    if (!rawV1) return normalizeConfig(DEFAULT_STATE);
+    const parsedV1 = JSON.parse(rawV1);
+    if (!parsedV1 || typeof parsedV1 !== 'object') return normalizeConfig(DEFAULT_STATE);
+    const migrated = transformV1ToV2(parsedV1);
+    if (isValidStateV2(migrated)) {
+      const payload = JSON.stringify(migrated);
+      localStorage.setItem(stateKey, payload);
+      return normalizeConfig(migrated);
+    }
+    return normalizeConfig(DEFAULT_STATE);
   } catch {
     return normalizeConfig(DEFAULT_STATE);
   }
 }
 
+// Save v2 atomically and keep v1 lossless mirror updated so rollback never loses edits.
 function saveState() {
+  if (invalidDrafts.size > 0) return;
   try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+    const v2 = transformV1ToV2(state);
+    if (!isValidStateV2(v2)) return;
+    localStorage.setItem(stateKey, JSON.stringify(v2));
+    const projected = projectV2ToV1(v2);
+    if (projected.lossless && projected.v1State) {
+      localStorage.setItem(legacyStateKey, JSON.stringify(projected.v1State));
+    }
   } catch {
     // Ignore storage quota or private mode restrictions cleanly.
   }
@@ -92,6 +133,25 @@ function formatEur(amount) {
   const sign = amount < -0.005 ? '−' : '';
   const abs = Math.abs(amount);
   return sign + '€' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatFieldError(key, reason, code) {
+  const lim = FIELD_LIMITS[key];
+  const t = messages[code];
+  const maxStr = lim ? lim.max.toLocaleString('en-US') : '10,000,000';
+  if (reason === 'excess-precision') return t.errDecimals;
+  return t.errRange.replace('{max}', maxStr);
+}
+
+function syncReviewBanner(code) {
+  const banner = el('reviewBanner');
+  if (!banner) return;
+  const notice = typeof checkReviewDue === 'function' ? checkReviewDue(new Date()) : { due: false };
+  const isDue = Boolean(notice && notice.due);
+  banner.hidden = !isDue;
+  if (isDue) {
+    banner.textContent = messages[code].reviewOverdue.replace('{date}', LAW_META.reviewDue);
+  }
 }
 
 function translate() {
@@ -119,6 +179,7 @@ function translate() {
     const params = new URLSearchParams({ app: 'es-iva-trimestre', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  syncReviewBanner(code);
   render();
 }
 
@@ -185,12 +246,12 @@ function svgEl(tag, attrs = {}) {
   return node;
 }
 
-function renderSplitBar(res) {
+function renderSplitBar(res, retracted = false) {
   const svg = el('splitSvg');
   if (!svg) return;
   const W = 600;
   const H = 28;
-  if (!res.shares.hasData) {
+  if (retracted || !res || !res.shares.hasData) {
     svg.replaceChildren(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ebe8dd' }));
     return;
   }
@@ -212,28 +273,72 @@ function renderSplitBar(res) {
   svg.replaceChildren(...nodes);
 }
 
+function syncDraftErrors(code) {
+  for (const [id, key] of Object.entries(MONEY_INPUT_KEYS)) {
+    const input = el(id);
+    if (!input) continue;
+    const errId = id + 'DraftError';
+    const existing = el(errId);
+    if (!invalidDrafts.has(id)) {
+      if (existing) existing.remove();
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-errormessage');
+      continue;
+    }
+    const info = invalidDrafts.get(id);
+    const msg = formatFieldError(key, info.reason, code);
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-errormessage', errId);
+    if (existing) {
+      existing.textContent = msg;
+      continue;
+    }
+    const note = document.createElement('small');
+    note.id = errId;
+    note.className = 'draft-error';
+    note.setAttribute('role', 'alert');
+    note.textContent = msg;
+    const anchor = input.closest('.stepper') || input;
+    anchor.insertAdjacentElement('afterend', note);
+  }
+}
+
+function renderRetractedOutputs(t) {
+  const pill = el('statusPill');
+  pill.dataset.status = 'warn';
+  pill.textContent = t.invalidInputStatus;
+  el('totalReserve').textContent = '—';
+  el('reserveBreakdown').textContent = '';
+  el('netAfterTax').textContent = '—';
+  el('salesTotalNote').textContent = '—';
+  el('m303Status').dataset.tone = 'warn';
+  el('m303Status').textContent = t.invalidInputStatus;
+  el('m303Total').textContent = '—';
+  el('m303Rep').textContent = '—';
+  el('m303Sop').textContent = '—';
+  el('m303PriorRow').hidden = true;
+  el('m303CarryNote').hidden = true;
+  el('m130Status').dataset.tone = 'warn';
+  el('m130Status').textContent = t.invalidInputStatus;
+  el('m130Total').textContent = '—';
+  el('m130NetYield').textContent = '—';
+  el('m130Gross20').textContent = '—';
+  el('m130RetRow').hidden = true;
+  el('m130PriorRow').hidden = true;
+  el('pctNet').textContent = '—';
+  el('pctExp').textContent = '—';
+  el('pctIva').textContent = '—';
+  el('pctIrpf').textContent = '—';
+  el('effectiveRate').textContent = '';
+  renderSplitBar(null, true);
+  el('copySummary').disabled = true;
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
   const res = computeQuarterlyTaxes(state);
   state = res.config;
-
-  // Hero card
-  const pill = el('statusPill');
-  pill.dataset.status = res.totalReserveDue > 0 ? 'pay' : 'clear';
-  pill.textContent = res.totalReserveDue > 0 ? t.statusPay : t.statusClear;
-
-  el('totalReserve').textContent = formatEur(res.totalReserveDue);
-  el('reserveBreakdown').textContent = t.reserveSplit
-    .replace('{iva}', formatEur(res.m303Due))
-    .replace('{irpf}', formatEur(res.m130Due));
-
-  el('deadlineNote').textContent = t.deadlineText
-    .replace('{window}', code === 'es' ? res.deadline.windowEs : res.deadline.windowEn)
-    .replace('{months}', code === 'es' ? res.deadline.monthsEs : res.deadline.months);
-
-  el('netAfterTax').textContent = formatEur(res.quarterNetCash);
-  el('salesTotalNote').textContent = formatEur(res.salesTotalBase);
 
   // Active button states
   for (const btn of document.querySelectorAll('[data-quarter]')) {
@@ -249,7 +354,11 @@ function render() {
     btn.setAttribute('aria-pressed', String((btn.dataset.diff5 === '1') === state.useDifficulty5));
   }
 
-  // Sync numeric inputs without disrupting focused typing
+  el('deadlineNote').textContent = t.deadlineText
+    .replace('{window}', code === 'es' ? res.deadline.windowEs : res.deadline.windowEn)
+    .replace('{months}', code === 'es' ? res.deadline.monthsEs : res.deadline.months);
+
+  // Sync numeric inputs without disrupting focused typing or invalid draft edits
   const inputMap = {
     sales21: state.sales21,
     sales10: state.sales10,
@@ -266,10 +375,31 @@ function render() {
   };
   for (const [id, val] of Object.entries(inputMap)) {
     const node = el(id);
-    if (node && document.activeElement !== node) {
+    if (node && document.activeElement !== node && !invalidDrafts.has(id)) {
       node.value = String(val);
     }
   }
+
+  syncDraftErrors(code);
+  if (invalidDrafts.size > 0) {
+    renderRetractedOutputs(t);
+    return;
+  }
+
+  el('copySummary').disabled = false;
+
+  // Hero card
+  const pill = el('statusPill');
+  pill.dataset.status = res.totalReserveDue > 0 ? 'pay' : 'clear';
+  pill.textContent = res.totalReserveDue > 0 ? t.statusPay : t.statusClear;
+
+  el('totalReserve').textContent = formatEur(res.totalReserveDue);
+  el('reserveBreakdown').textContent = t.reserveSplit
+    .replace('{iva}', formatEur(res.m303Due))
+    .replace('{irpf}', formatEur(res.m130Due));
+
+  el('netAfterTax').textContent = formatEur(res.quarterNetCash);
+  el('salesTotalNote').textContent = formatEur(res.salesTotalBase);
 
   // Modelo 303 card
   const m303Pill = el('m303Status');
@@ -321,13 +451,10 @@ function render() {
   el('pctExp').textContent = res.shares.expPct.toFixed(0) + '%';
   el('pctIva').textContent = res.shares.ivaPct.toFixed(0) + '%';
   el('pctIrpf').textContent = res.shares.irpfPct.toFixed(0) + '%';
-  const effRate = res.salesTotalBase > 0
-    ? ((res.totalReserveDue + res.currentRetentions + state.retaCuota) / res.salesTotalBase) * 100
-    : 0;
   el('effectiveRate').textContent = res.salesTotalBase > 0
-    ? `${effRate.toFixed(1)}% (AEAT + RETA)`
+    ? `${res.effectiveRatePct.toFixed(1)}% (AEAT + RETA)`
     : '';
-  renderSplitBar(res);
+  renderSplitBar(res, false);
 }
 
 function setField(patch) {
@@ -336,17 +463,29 @@ function setField(patch) {
   render();
 }
 
-function wireMoneyInput(id, key) {
+function wireMoneyInput(id, key, onValid) {
   const input = el(id);
   if (!input) return;
   input.oninput = () => {
-    const val = Number(input.value);
-    if (Number.isFinite(val) && val >= 0) {
-      setField({ [key]: val });
+    const raw = input.value;
+    const parsed = parseStrictMoneyDraft(key, raw);
+    if (parsed.status === 'ok') {
+      invalidDrafts.delete(id);
+      if (typeof onValid === 'function') onValid(parsed.value);
+      else setField({ [key]: parsed.value });
+    } else {
+      invalidDrafts.set(id, { raw, reason: parsed.reason || parsed.status });
+      render();
     }
   };
   input.onblur = () => {
-    input.value = String(state[key]);
+    if (invalidDrafts.has(id)) return;
+    if (id === 'soportadoInput') {
+      const res = computeQuarterlyTaxes(state);
+      input.value = String(res.ivaSoportado);
+    } else {
+      input.value = String(state[key]);
+    }
   };
 }
 
@@ -354,7 +493,10 @@ for (const btn of document.querySelectorAll('[data-quarter]')) {
   btn.onclick = () => setField({ quarter: btn.dataset.quarter });
 }
 for (const btn of document.querySelectorAll('[data-vat-mode]')) {
-  btn.onclick = () => setField({ expenseVatMode: btn.dataset.vatMode });
+  btn.onclick = () => {
+    if (btn.dataset.vatMode !== 'manual') invalidDrafts.delete('soportadoInput');
+    setField({ expenseVatMode: btn.dataset.vatMode });
+  };
 }
 for (const btn of document.querySelectorAll('[data-irpf]')) {
   btn.onclick = () => setField({ irpfRate: Number(btn.dataset.irpf) });
@@ -363,12 +505,12 @@ for (const btn of document.querySelectorAll('[data-diff5]')) {
   btn.onclick = () => setField({ useDifficulty5: btn.dataset.diff5 === '1' });
 }
 
-el('sales21Down').onclick = () => setField({ sales21: Math.max(0, state.sales21 - 500) });
-el('sales21Up').onclick = () => setField({ sales21: state.sales21 + 500 });
-el('expenseDown').onclick = () => setField({ expenseBase: Math.max(0, state.expenseBase - 100) });
-el('expenseUp').onclick = () => setField({ expenseBase: state.expenseBase + 100 });
-el('retaDown').onclick = () => setField({ retaCuota: Math.max(0, state.retaCuota - 50) });
-el('retaUp').onclick = () => setField({ retaCuota: state.retaCuota + 50 });
+el('sales21Down').onclick = () => { invalidDrafts.delete('sales21'); setField({ sales21: Math.max(0, state.sales21 - 500) }); };
+el('sales21Up').onclick = () => { invalidDrafts.delete('sales21'); setField({ sales21: state.sales21 + 500 }); };
+el('expenseDown').onclick = () => { invalidDrafts.delete('expenseBase'); setField({ expenseBase: Math.max(0, state.expenseBase - 100) }); };
+el('expenseUp').onclick = () => { invalidDrafts.delete('expenseBase'); setField({ expenseBase: state.expenseBase + 100 }); };
+el('retaDown').onclick = () => { invalidDrafts.delete('retaCuota'); setField({ retaCuota: Math.max(0, state.retaCuota - 50) }); };
+el('retaUp').onclick = () => { invalidDrafts.delete('retaCuota'); setField({ retaCuota: state.retaCuota + 50 }); };
 
 wireMoneyInput('sales21', 'sales21');
 wireMoneyInput('sales10', 'sales10');
@@ -381,19 +523,12 @@ wireMoneyInput('priorYtdIncome', 'priorYtdIncome');
 wireMoneyInput('priorYtdExpenses', 'priorYtdExpenses');
 wireMoneyInput('priorYtdRetentions', 'priorYtdRetentions');
 wireMoneyInput('priorM130Paid', 'priorM130Paid');
-
-el('soportadoInput').oninput = () => {
-  const val = Number(el('soportadoInput').value);
-  if (Number.isFinite(val) && val >= 0) {
-    setField({ expenseVatMode: 'manual', manualIvaSoportado: val });
-  }
-};
-el('soportadoInput').onblur = () => {
-  const res = computeQuarterlyTaxes(state);
-  el('soportadoInput').value = String(res.ivaSoportado);
-};
+wireMoneyInput('soportadoInput', 'manualIvaSoportado', val => {
+  setField({ expenseVatMode: 'manual', manualIvaSoportado: val });
+});
 
 el('copySummary').onclick = async () => {
+  if (invalidDrafts.size > 0) return;
   const code = currentLang();
   const t = messages[code];
   const res = computeQuarterlyTaxes(state);
@@ -421,6 +556,7 @@ el('copySummary').onclick = async () => {
 
 el('resetBtn').onclick = () => {
   lastUndoSnapshot = { ...state };
+  invalidDrafts.clear();
   state = normalizeConfig(DEFAULT_STATE);
   saveState();
   render();
@@ -429,6 +565,7 @@ el('resetBtn').onclick = () => {
 
 undoBtn.onclick = () => {
   if (!lastUndoSnapshot) return;
+  invalidDrafts.clear();
   state = normalizeConfig(lastUndoSnapshot);
   lastUndoSnapshot = null;
   saveState();

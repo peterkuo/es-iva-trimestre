@@ -1,0 +1,610 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "es-iva-trimestre",
+  "cases": [
+    {
+      "id": "ES-LAW-M303-CASE-1",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "LAW-SPEC.md#Case-1",
+        "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml",
+        "https://sede.agenciatributaria.gob.es/Sede/iva.html"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "10000.00",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "0.00",
+        "expenseVatMode": "manual",
+        "manualIvaSoportado": "500.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "ivaRepercutido": "210000",
+        "ivaSoportado": "50000",
+        "m303NetRaw": "160000",
+        "m303Due": "160000",
+        "m303CarryForward": "0",
+        "m303Status": "pay",
+        "m303LawStatus": "a_ingresar"
+      },
+      "derivation": [
+        "ivaRepercutido = round_half_up(10,000.00 * 21 / 100) = 2,100.00 EUR (210000 cents)",
+        "modelo303Result = 2,100.00 - 500.00 - 0.00 = 1,600.00 EUR (160000 cents) -> a_ingresar"
+      ]
+    },
+    {
+      "id": "ES-LAW-M303-CASE-2",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "LAW-SPEC.md#Case-2",
+        "https://sede.agenciatributaria.gob.es/Sede/iva.html"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "0.00",
+        "sales10": "10000.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "0.00",
+        "expenseVatMode": "manual",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "ivaRepercutido": "100000",
+        "ivaSoportado": "0",
+        "m303NetRaw": "100000",
+        "m303Due": "100000",
+        "m303LawStatus": "a_ingresar"
+      },
+      "derivation": [
+        "ivaRepercutido = round_half_up(10,000.00 * 10 / 100) = 1,000.00 EUR (100000 cents)",
+        "modelo303Result = 1,000.00 - 0.00 = 1,000.00 EUR (100000 cents) -> a_ingresar"
+      ]
+    },
+    {
+      "id": "ES-LAW-M303-CASE-3",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "LAW-SPEC.md#Case-3",
+        "https://sede.agenciatributaria.gob.es/Sede/iva.html"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "0.00",
+        "sales10": "0.00",
+        "sales4": "10000.00",
+        "sales0": "0.00",
+        "expenseBase": "0.00",
+        "expenseVatMode": "manual",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "ivaRepercutido": "40000",
+        "ivaSoportado": "0",
+        "m303NetRaw": "40000",
+        "m303Due": "40000",
+        "m303LawStatus": "a_ingresar"
+      },
+      "derivation": [
+        "ivaRepercutido = round_half_up(10,000.00 * 4 / 100) = 400.00 EUR (40000 cents)",
+        "modelo303Result = 400.00 - 0.00 = 400.00 EUR (40000 cents) -> a_ingresar"
+      ]
+    },
+    {
+      "id": "ES-LAW-M303-CASE-4",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "LAW-SPEC.md#Case-4",
+        "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "5000.00",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "0.00",
+        "expenseVatMode": "manual",
+        "manualIvaSoportado": "1500.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "ivaRepercutido": "105000",
+        "ivaSoportado": "150000",
+        "m303NetRaw": "-45000",
+        "m303Due": "0",
+        "m303CarryForward": "45000",
+        "m303Status": "compensate",
+        "m303LawStatus": "a_compensar"
+      },
+      "derivation": [
+        "ivaRepercutido = 5,000.00 * 21% = 1,050.00 EUR (105000 cents)",
+        "modelo303Result = 1,050.00 - 1,500.00 = -450.00 EUR (-45000 cents) -> a_compensar (carryForward 45000)"
+      ]
+    },
+    {
+      "id": "ES-LAW-M303-CASE-5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "LAW-SPEC.md#Case-5",
+        "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml"
+      ],
+      "input": {
+        "quarter": "2T",
+        "sales21": "10000.00",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "0.00",
+        "expenseVatMode": "manual",
+        "manualIvaSoportado": "600.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "500.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "ivaRepercutido": "210000",
+        "ivaSoportado": "60000",
+        "m303NetRaw": "100000",
+        "m303Due": "100000",
+        "m303LawStatus": "a_ingresar"
+      },
+      "derivation": [
+        "ivaRepercutido = 10,000.00 * 21% = 2,100.00 EUR",
+        "modelo303Result = 2,100.00 - 600.00 - 500.00 = 1,000.00 EUR (100000 cents) -> a_ingresar"
+      ]
+    },
+    {
+      "id": "ES-M303-M130-MIXED-VAT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "Ley 37/1992 del IVA",
+        "RIRPF Art. 109-110 (pre-RDL 43/2026 baseline)"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "6000.00",
+        "sales10": "2000.00",
+        "sales4": "1000.00",
+        "sales0": "1000.00",
+        "expenseBase": "1000.00",
+        "expenseVatMode": "21",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "900.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "salesTotalBase": "1000000",
+        "ivaRepercutido": "150000",
+        "ivaSoportado": "21000",
+        "m303Due": "129000",
+        "preliminaryYield": "810000",
+        "difficultyAllowance": "40500",
+        "netYieldYtd": "769500",
+        "m130Due": "153900",
+        "totalReserveDue": "282900"
+      },
+      "derivation": [
+        "salesTotalBase = 6,000 + 2,000 + 1,000 + 1,000 = 10,000.00 EUR",
+        "ivaRepercutido = 1,260 + 200 + 40 = 1,500.00 EUR; ivaSoportado = 1,000 * 21% = 210.00 EUR",
+        "m303Due = 1,500.00 - 210.00 = 1,290.00 EUR (129000 cents)",
+        "preliminaryYield = 10,000 - 1,000 - 900 = 8,100.00 EUR; 5% diff = 405.00 EUR; netYield = 7,695.00 EUR",
+        "m130Due = 7,695.00 * 20% = 1,539.00 EUR; totalReserveDue = 1,290 + 1,539 = 2,829.00 EUR"
+      ]
+    },
+    {
+      "id": "ES-M130-DIFF5-CAP-2000",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "RIRPF Art. 30 / 109-110 (pre-RDL 43/2026 cap 2,000 EUR/yr)"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "100000.00",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "0.00",
+        "expenseVatMode": "21",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "preliminaryYield": "10000000",
+        "difficultyAllowance": "200000",
+        "netYieldYtd": "9800000",
+        "m130Due": "1960000"
+      },
+      "derivation": [
+        "5% of 100,000.00 = 5,000.00 EUR, capped at annual maximum 2,000.00 EUR (200000 cents)",
+        "netYield = 98,000.00 EUR; m130Due = 98,000.00 * 20% = 19,600.00 EUR (1960000 cents)"
+      ]
+    },
+    {
+      "id": "ES-M130-RETENTION-15PCT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "LIRPF Art. 99 & RIRPF Art. 109-110"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "10000.00",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "500.00",
+        "expenseVatMode": "21",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "900.00",
+        "irpfRate": "15",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "irpf20Gross": "163400",
+        "currentRetentions": "150000",
+        "m130Due": "13400",
+        "m130Status": "pay"
+      },
+      "derivation": [
+        "prelim = 10,000 - 500 - 900 = 8,600; 5% = 430; netYield = 8,170",
+        "20% advance = 1,634.00; 15% retention on 10,000 = 1,500.00; m130Due = 134.00 EUR (13400 cents)"
+      ]
+    },
+    {
+      "id": "ES-M130-YTD-2T",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "RIRPF Art. 110 cumulative YTD Modelo 130"
+      ],
+      "input": {
+        "quarter": "2T",
+        "sales21": "8000.00",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "1000.00",
+        "expenseVatMode": "21",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "900.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "8000.00",
+        "priorYtdExpenses": "1900.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "1159.00"
+      },
+      "expected": {
+        "ytdIncome": "1600000",
+        "ytdDirectExpenses": "380000",
+        "preliminaryYield": "1220000",
+        "difficultyAllowance": "61000",
+        "netYieldYtd": "1159000",
+        "irpf20Gross": "231800",
+        "m130Due": "115900"
+      },
+      "derivation": [
+        "ytdIncome = 8,000 + 8,000 = 16,000; ytdExp = 1,900 + 1,900 = 3,800; prelim = 12,200",
+        "5% = 610; netYield = 11,590; 20% = 2,318; minus prior M130 paid 1,159 = 1,159.00 EUR (115900 cents)"
+      ]
+    },
+    {
+      "id": "ES-M303-ZERO-SETTLEMENT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G414.shtml"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "1000.00",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "1000.00",
+        "expenseVatMode": "21",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": true,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "m303NetRaw": "0",
+        "m303Due": "0",
+        "m303CarryForward": "0",
+        "m303Status": "zero",
+        "m303LawStatus": "cero",
+        "m130Due": "0",
+        "m130Status": "loss"
+      },
+      "derivation": [
+        "ivaRepercutido = 210.00; ivaSoportado = 210.00 -> net = 0.00 -> cero",
+        "preliminaryYield = 1,000 - 1,000 = 0.00 -> no positive yield -> loss"
+      ]
+    },
+    {
+      "id": "ES-M303-IEEE754-HALF-UP-2150",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "es-2025-2026-base",
+      "sourceRefs": [
+        "Exact decimal HALF_UP rounding vs IEEE-754 float defect (Math.round((21.50 * 0.21 + EPSILON) * 100) / 100 = 4.51)"
+      ],
+      "input": {
+        "quarter": "1T",
+        "sales21": "21.50",
+        "sales10": "0.00",
+        "sales4": "0.00",
+        "sales0": "0.00",
+        "expenseBase": "0.00",
+        "expenseVatMode": "21",
+        "manualIvaSoportado": "0.00",
+        "retaCuota": "0.00",
+        "irpfRate": "0",
+        "useDifficulty5": false,
+        "priorIvaCredit": "0.00",
+        "priorYtdIncome": "0.00",
+        "priorYtdExpenses": "0.00",
+        "priorYtdRetentions": "0.00",
+        "priorM130Paid": "0.00"
+      },
+      "expected": {
+        "ivaRep21": "452",
+        "ivaRepercutido": "452",
+        "m303Due": "452"
+      },
+      "derivation": [
+        "Exact arithmetic: 21.50 * 21 / 100 = 4.515 -> HALF_UP to 2 decimals = 4.52 EUR (452 cents)",
+        "Legacy binary float computed Math.round((21.5 * 0.21 + EPSILON) * 100) / 100 = 4.51 (off by 0.01 EUR)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "ES-IVA-AMOUNT-001: Non-negative EUR with 2 decimal places up to 10,000,000.00 EUR",
+      "digits": 2,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000000",
+      "grouped": [
+        "10,000.00",
+        1000000
+      ],
+      "extra": [
+        [
+          "65000,50",
+          null
+        ],
+        [
+          "12.345",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "１００",
+          10000
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "9007199254740992",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "sales21Field": {
+        "basis": "ES-IVA-FIELD-001: Invalid sales21 retracts Modelo 303 due and recovers cleanly",
+        "field": "sales21",
+        "outputId": "m303Due",
+        "valid": [
+          "10000.00",
+          184800
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.123",
+            null
+          ],
+          [
+            "1,2,3",
+            null
+          ],
+          [
+            "10000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "10,000.00",
+            184800
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "diff5CapBoundary": {
+        "basis": "ES-M130-DIFF5-CAP-2000: 5% difficulty allowance saturates at 2,000.00 EUR (200000 cents)",
+        "field": "sales21",
+        "outputId": "difficultyAllowance",
+        "before": [
+          {
+            "sales21": "39999.80",
+            "expenseBase": "0.00",
+            "retaCuota": "0.00",
+            "useDifficulty5": true
+          },
+          199999
+        ],
+        "at": [
+          {
+            "sales21": "40000.00",
+            "expenseBase": "0.00",
+            "retaCuota": "0.00",
+            "useDifficulty5": true
+          },
+          200000
+        ],
+        "after": [
+          {
+            "sales21": "40000.20",
+            "expenseBase": "0.00",
+            "retaCuota": "0.00",
+            "useDifficulty5": true
+          },
+          200000
+        ]
+      },
+      "m303SignBoundary": {
+        "basis": "ES-M303-SIGN-BOUNDARY: Output IVA 210.00 EUR vs input IVA transitions a_ingresar -> cero -> a_compensar",
+        "field": "manualIvaSoportado",
+        "outputId": "m303LawStatus",
+        "before": [
+          {
+            "sales21": "1000.00",
+            "expenseVatMode": "manual",
+            "manualIvaSoportado": "209.99"
+          },
+          "a_ingresar"
+        ],
+        "at": [
+          {
+            "sales21": "1000.00",
+            "expenseVatMode": "manual",
+            "manualIvaSoportado": "210.00"
+          },
+          "cero"
+        ],
+        "after": [
+          {
+            "sales21": "1000.00",
+            "expenseVatMode": "manual",
+            "manualIvaSoportado": "210.01"
+          },
+          "a_compensar"
+        ]
+      },
+      "ieee754HalfUpBoundary": {
+        "basis": "ES-M303-IEEE754-HALF-UP: Exact 21.50 * 21% = 4.515 rounds HALF_UP to 452 cents (not 451)",
+        "field": "sales21",
+        "outputId": "ivaRep21",
+        "before": [
+          {
+            "sales21": "21.49"
+          },
+          451
+        ],
+        "at": [
+          {
+            "sales21": "21.50"
+          },
+          452
+        ],
+        "after": [
+          {
+            "sales21": "21.51"
+          },
+          452
+        ]
+      }
+    }
+  }
+}
